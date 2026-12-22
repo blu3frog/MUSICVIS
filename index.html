@@ -31,32 +31,43 @@
                 source.connect(analyzer); 
                 analyzer.connect(audioCtx.destination); 
 
-                analyzer.fftSize = 128; 
+                analyzer.fftSize=2048;
+                analyzer.smoothingTimeConstant=0.5;
 
-                data = new Uint8Array(analyzer.frequencyBinCount); 
+                data = new Uint8Array(analyzer.fftSize); 
 
                 draw();
             }
 
         audioCtx.resume();
         };
+        let frame=0;
         function draw() { // define a function called 'draw'
-            analyzer.getByteFrequencyData(data);
+            frame++;
+            if(frame%6===0){
+            analyzer.getByteTimeDomainData(data);
 
             ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
 
-            const barWidth = canvas.width / data.length; // define a bar width
+            const step = canvas.width / data.length; // define a bar width
+
+            ctx.strokeStyle = "#512F7D";
+            ctx.lineWidth=2;
+            ctx.beginPath();
 
             for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
-                const height = data[i];
+                const height = (data[i] / 255) * canvas.height;
+                if(i===0){
+                    ctx.moveTo(0, height);
 
-                ctx.fillRect(
-                i * barWidth,
-                canvas.height - height,
-                barWidth - 1,
-                 height
-                 ) ; // create one bar!
+                }
+                else{
+                    ctx.lineTo(i*step, height)
+                } 
 
+
+            }
+            ctx.stroke();
             }
             requestAnimationFrame(draw);
         }
