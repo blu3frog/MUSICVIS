@@ -43,20 +43,20 @@
         audioCtx.resume();
         };
         let frame=0;
-        function draw() { // define a function called 'draw'
+        function draw() { 
             frame++;
             if(frame%6===0){
             analyzer.getByteTimeDomainData(data);
+            ctx.fillStyle = "rgba(190, 20, 35, 0.15)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height); 
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height); // clear any other rectangles
-
-            const step = canvas.width / data.length; // define a bar width
+            const step = canvas.width / data.length; 
 
             ctx.strokeStyle = "#fba503";
             ctx.lineWidth=2;
             ctx.beginPath();
 
-            for (let i = 0; i < data.length; i++) { // loop through all frequencies in our data
+            for (let i = 0; i < data.length; i++) { 
                 const height = (data[i] / 255) * canvas.height;
                 if(i===0){
                     ctx.moveTo(0, height);
